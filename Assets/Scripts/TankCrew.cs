@@ -19,6 +19,7 @@ public class TankCrew : MonoBehaviourPun
     [Header("Crew Cameras")]
     public Camera gunnerCamera;
     public Camera commanderCamera;
+    public Camera driverCamera;
 
     [Header("Seat Occupancy")]
     public int driverID = -1;
@@ -71,11 +72,12 @@ public class TankCrew : MonoBehaviourPun
 
         photonView.RPC(
             nameof(UpdateSeat),
-            RpcTarget.AllViaServer,
+            RpcTarget.Others,
             seat,
             playerID
         );
     }
+    
     [PunRPC]
     void UpdateSeat(int seat, int playerID)
     {
@@ -96,5 +98,36 @@ public class TankCrew : MonoBehaviourPun
 
         Debug.Log("Seat " + (CrewPosition)seat +
                   " occupied by player " + playerID);
+
+        if (playerID == PhotonNetwork.LocalPlayer.ActorNumber)
+        {
+            EnterSeat((CrewPosition)seat);
+        }
+    }
+    void EnterSeat(CrewPosition seat)
+    {
+        driverCamera.gameObject.SetActive(false);
+        gunnerCamera.gameObject.SetActive(false);
+        commanderCamera.gameObject.SetActive(false);
+
+        switch (seat)
+        {
+            case CrewPosition.Driver:
+                driverCamera.gameObject.SetActive(true);
+                break;
+
+            case CrewPosition.Gunner:
+                gunnerCamera.gameObject.SetActive(true);
+                break;
+
+            case CrewPosition.Commander:
+                commanderCamera.gameObject.SetActive(true);
+                break;
+        }
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        Debug.Log("Entering " + seat);
     }
 }
