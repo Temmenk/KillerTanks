@@ -41,6 +41,8 @@ MonoBehaviour:
   - ChangeScene
   - ReserveSeat
   - UpdateSeat
+  - ReleaseSeat
+  - RequestExit
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0
