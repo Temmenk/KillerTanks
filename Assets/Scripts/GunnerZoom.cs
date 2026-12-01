@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
 public class GunnerZoom : MonoBehaviour
 {
@@ -7,15 +8,18 @@ public class GunnerZoom : MonoBehaviour
     public float wideFocalLength = 68f;
     public float narrowFocalLength = 227f;
 
+    [Header("HUD")]
+    public TMP_Text zoomIndicator;
+
     private Camera gunnerCamera;
     private bool zoomedIn = false;
 
     void Awake()
     {
         gunnerCamera = GetComponent<Camera>();
-
         gunnerCamera.usePhysicalProperties = true;
-        gunnerCamera.focalLength = wideFocalLength;
+
+        UpdateZoom();
     }
 
     void Update()
@@ -26,10 +30,18 @@ public class GunnerZoom : MonoBehaviour
         if (Keyboard.current.leftShiftKey.wasPressedThisFrame)
         {
             zoomedIn = !zoomedIn;
+            UpdateZoom();
+        }
+    }
 
-            gunnerCamera.focalLength = zoomedIn
-                ? narrowFocalLength
-                : wideFocalLength;
+    void UpdateZoom()
+    {
+        gunnerCamera.focalLength = zoomedIn
+            ? narrowFocalLength : wideFocalLength;
+
+        if (zoomIndicator != null)
+        {
+            zoomIndicator.text = zoomedIn ? "10X" : "3X";
         }
     }
 }

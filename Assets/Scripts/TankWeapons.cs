@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Photon.Pun;
 
-public class TankWeapon : MonoBehaviourPun
+public class TankWeapons : MonoBehaviourPun
 {
     public TankCrew tankCrew;
     public Transform muzzlePoint;
