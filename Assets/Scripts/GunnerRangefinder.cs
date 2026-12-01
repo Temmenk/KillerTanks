@@ -6,6 +6,8 @@ public class GunnerRangefinder : MonoBehaviour
 {
     public TMP_Text rangeIndicator;
     public LayerMask rangeLayers;
+    public float measuredRange { get; private set; }
+    public bool hasValidRange { get; private set; }
 
     private Camera gunnerCamera;
 
@@ -35,12 +37,18 @@ public class GunnerRangefinder : MonoBehaviour
             Mathf.Infinity, rangeLayers,
             QueryTriggerInteraction.Ignore))
         {
+            measuredRange = hit.distance;
+            hasValidRange = true;
+
             rangeIndicator.text =
-                Mathf.RoundToInt(hit.distance)
+                Mathf.RoundToInt(measuredRange)
                 .ToString("0000") + " M";
         }
         else
         {
+            measuredRange = 0f;
+            hasValidRange = false;
+
             rangeIndicator.text = "----";
         }
     }

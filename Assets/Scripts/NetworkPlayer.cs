@@ -10,6 +10,7 @@ public class NetworkPlayer : MonoBehaviourPun
 
     private Transform currentSeat;
     private bool mounted = false;
+    public bool IsMounted => mounted;
 
     void Start()
     {

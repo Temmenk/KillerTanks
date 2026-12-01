@@ -98,11 +98,17 @@ public class TankCrew : MonoBehaviourPun
 
         int playerID = info.Sender.ActorNumber;
 
-        // Prevent occupying multiple seats
-        if (driverID == playerID ||
-            gunnerID == playerID ||
-            commanderID == playerID)
-            return;
+        // Check every tank for this player
+        TankCrew[] tanks = FindObjectsByType<TankCrew>(
+            FindObjectsSortMode.None);
+
+        foreach (TankCrew tank in tanks)
+        {
+            if (tank.driverID == playerID ||
+                tank.gunnerID == playerID ||
+                tank.commanderID == playerID)
+                return;
+        }
 
         UpdateSeat(seat, playerID);
 

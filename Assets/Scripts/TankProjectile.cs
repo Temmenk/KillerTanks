@@ -28,7 +28,15 @@ public class TankProjectile : MonoBehaviourPun
         if (!photonView.IsMine)
             return;
 
-        Debug.Log("Sabot hit: " + collision.gameObject.name);
+        EnemyHealth enemy =
+            collision.gameObject.GetComponentInParent<EnemyHealth>();
+
+        if (enemy != null)
+        {
+            enemy.photonView.RPC(
+                nameof(EnemyHealth.Eliminate),
+                RpcTarget.All);
+        }
 
         DestroyRound();
     }
