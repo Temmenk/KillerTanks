@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1717032165326905469}
   - component: {fileID: 8726821997709691371}
   - component: {fileID: 176977906167196719}
+  - component: {fileID: 1154349648997754640}
   m_Layer: 0
   m_Name: EnemyTank
   m_TagString: Untagged
@@ -111,6 +112,18 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &1154349648997754640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231032801017190321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4acd608aa8a257e4fa6c006bd8e2526c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
 --- !u!1 &1195726666946726147
 GameObject:
   m_ObjectHideFlags: 0

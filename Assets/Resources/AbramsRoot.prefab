@@ -842,10 +842,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TankTurret
   tankCrew: {fileID: 7653935342425698520}
+  gunnerSight: {fileID: 8086709822054221724}
   turret: {fileID: 2975589759701568716}
   gunPivot: {fileID: 2289184340407468834}
-  traverseSpeed: 15
-  elevationSpeed: 10
   minElevation: -10
   maxElevation: 35
   syncRate: 0.05
@@ -1036,7 +1035,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 88776100388350748, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 4807
+      value: 4816
       objectReference: {fileID: 0}
     - target: {fileID: 151591815779891488, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_Enabled
@@ -1044,7 +1043,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 235705420541550588, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 590
+      value: 599
       objectReference: {fileID: 0}
     - target: {fileID: 824763849596169671, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1068,11 +1067,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1358684756428432859, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 1636145849046174108, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 1773666526151850283, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_Convex
@@ -1088,11 +1087,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2217125507680775148, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 2783565012106495109, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 3048319039086678933, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1136,15 +1135,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3155837395549849844, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 3297603292238550466, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 3541118683957318819, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 9175
+      value: 9184
       objectReference: {fileID: 0}
     - target: {fileID: 3642275509389922880, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: field of view
@@ -1159,12 +1158,16 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3642275509389922880, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
+      propertyPath: far clip plane
+      value: 2000
+      objectReference: {fileID: 0}
+    - target: {fileID: 3642275509389922880, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_projectionMatrixMode
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3842349897126436581, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 4368955124012250210, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_IsActive
@@ -1176,15 +1179,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4698222604357701663, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 4779705951554720638, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 2111
+      value: 2120
       objectReference: {fileID: 0}
     - target: {fileID: 4963396782002734679, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 5195158134323585134, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_Convex
@@ -1196,11 +1199,11 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 52513d89780ce1a4fa7c44de94ffc2f2, type: 2}
     - target: {fileID: 5585931872036540070, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 5754111294944800849, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 9175
+      value: 9184
       objectReference: {fileID: 0}
     - target: {fileID: 5782853691175232074, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_Convex
@@ -1208,27 +1211,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6358839102606671275, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 6530787061025687834, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 6534478153408841417, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 6620845103841482319, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1523
+      value: 1532
       objectReference: {fileID: 0}
     - target: {fileID: 6840038243171127273, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 6855151491330188146, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 7060807233633176443, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_LocalScale.x
@@ -1272,7 +1275,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7089727381166932158, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 7176210047028320821, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -1284,19 +1287,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7481190184153863103, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 870
+      value: 879
       objectReference: {fileID: 0}
     - target: {fileID: 8673756956631859461, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 8813761090839212183, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 1387
+      value: 1396
       objectReference: {fileID: 0}
     - target: {fileID: 9004732239264618800, guid: cf93f631200804d4f87d9c40ff858173, type: 3}
       propertyPath: m_VersionIndex
-      value: 7210
+      value: 7219
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 5782853691175232074, guid: cf93f631200804d4f87d9c40ff858173, type: 3}

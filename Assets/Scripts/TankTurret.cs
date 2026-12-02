@@ -6,6 +6,10 @@ public class TankTurret : MonoBehaviourPun
 {
     public TankCrew tankCrew;
 
+    [Header("Gunner Sight")]
+    public Transform gunnerSight;
+
+
     [Header("Turret Components")]
     public Transform turret;
     public Transform gunPivot;
@@ -34,14 +38,36 @@ public class TankTurret : MonoBehaviourPun
         Application.targetFrameRate = 60;
     }
 
+
     void LateUpdate()
     {
         if (!PhotonNetwork.InRoom)
             return;
 
+        if (gunnerSight != null &&
+            tankCrew.gunnerID ==
+            PhotonNetwork.LocalPlayer.ActorNumber)
+        {
+            Vector3 direction =
+                transform.InverseTransformDirection(
+                    gunnerSight.forward);
+
+            float traverse = Mathf.Atan2(
+                direction.x, direction.z) *
+                Mathf.Rad2Deg;
+
+            float elevation = Mathf.Atan2(
+                direction.y,
+                new Vector2(direction.x, direction.z)
+                    .magnitude) * Mathf.Rad2Deg;
+
+            SetAnimationPose(traverse, -elevation);
+        }
+
         ApplyRotation();
         SynchronizeAnimation();
     }
+
 
     public void SetAnimationPose(float traverse, float elevation)
     {

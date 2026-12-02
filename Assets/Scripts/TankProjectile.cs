@@ -27,6 +27,7 @@ public class TankProjectile : MonoBehaviourPun
     {
         if (!photonView.IsMine)
             return;
+        Debug.Log("Collision with: " + collision.gameObject.name);
 
         EnemyHealth enemy =
             collision.gameObject.GetComponentInParent<EnemyHealth>();
@@ -35,7 +36,8 @@ public class TankProjectile : MonoBehaviourPun
         {
             enemy.photonView.RPC(
                 nameof(EnemyHealth.Eliminate),
-                RpcTarget.All);
+                RpcTarget.MasterClient);
+            Debug.Log("EnemyHealth found!");
         }
 
         DestroyRound();

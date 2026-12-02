@@ -19,6 +19,8 @@ public class GunnerStabilization : MonoBehaviour
     private Vector2 joystick;
     private float yaw;
     private float pitch;
+    public Quaternion ViewRotation =>
+    Quaternion.Euler(pitch, yaw, 0f);
 
     void OnEnable()
     {
