@@ -89,7 +89,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6117f16e99733640bc4add1a8157288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
-  roamRadius: 50
 --- !u!195 &176977906167196719
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -124,6 +123,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4acd608aa8a257e4fa6c006bd8e2526c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  currentState: 0
+  canMove: 1
+  canFire: 1
+  tankRenderer: {fileID: 2329911211838053756}
 --- !u!1 &1195726666946726147
 GameObject:
   m_ObjectHideFlags: 0
@@ -136,6 +139,7 @@ GameObject:
   - component: {fileID: 5197598385910470247}
   - component: {fileID: 483393540138826650}
   - component: {fileID: 5941907489326326822}
+  - component: {fileID: 8367848114341945809}
   m_Layer: 0
   m_Name: LeftTrack
   m_TagString: Untagged
@@ -236,6 +240,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8367848114341945809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1195726666946726147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  damageEvent: 0
 --- !u!1 &1854852818109783672
 GameObject:
   m_ObjectHideFlags: 0
@@ -279,6 +296,7 @@ GameObject:
   - component: {fileID: 8042357976514111333}
   - component: {fileID: 5074906646724145625}
   - component: {fileID: 314990943383093625}
+  - component: {fileID: 4053597959917583856}
   m_Layer: 0
   m_Name: Turret
   m_TagString: Untagged
@@ -380,6 +398,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4053597959917583856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3010153476070190491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  damageEvent: 2
 --- !u!1 &4328930308805263692
 GameObject:
   m_ObjectHideFlags: 0
@@ -425,6 +456,7 @@ GameObject:
   - component: {fileID: 5722585317706784256}
   - component: {fileID: 2031634013249113911}
   - component: {fileID: 7136190686325879457}
+  - component: {fileID: 8411399789269332789}
   m_Layer: 0
   m_Name: Engine
   m_TagString: Untagged
@@ -525,6 +557,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8411399789269332789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4627513228603472537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  damageEvent: 2
 --- !u!1 &7584260751694524385
 GameObject:
   m_ObjectHideFlags: 0
@@ -537,6 +582,7 @@ GameObject:
   - component: {fileID: 1999805900196943648}
   - component: {fileID: 8893347361150186721}
   - component: {fileID: 5457189309215312771}
+  - component: {fileID: 4373814867106154897}
   m_Layer: 0
   m_Name: RightTrack
   m_TagString: Untagged
@@ -637,6 +683,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4373814867106154897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7584260751694524385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  damageEvent: 0
 --- !u!1 &7606743919387058645
 GameObject:
   m_ObjectHideFlags: 0
@@ -649,6 +708,7 @@ GameObject:
   - component: {fileID: 7415647887859370615}
   - component: {fileID: 4379849631330948413}
   - component: {fileID: 7978931534748703782}
+  - component: {fileID: 6856734379874792839}
   m_Layer: 0
   m_Name: Barrel
   m_TagString: Untagged
@@ -751,6 +811,19 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+--- !u!114 &6856734379874792839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7606743919387058645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  damageEvent: 1
 --- !u!1 &8111941621920516234
 GameObject:
   m_ObjectHideFlags: 0
@@ -763,6 +836,7 @@ GameObject:
   - component: {fileID: 9215017809409889713}
   - component: {fileID: 2329911211838053756}
   - component: {fileID: 8525133169598329814}
+  - component: {fileID: 5618415822589965950}
   m_Layer: 0
   m_Name: Hull
   m_TagString: Untagged
@@ -866,3 +940,16 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &5618415822589965950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8111941621920516234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  damageEvent: 2
