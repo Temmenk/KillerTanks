@@ -56,6 +56,10 @@ public class NetworkPlayer : MonoBehaviourPun
 
         currentSeat = seat;
         mounted = true;
+        photonView.RPC(
+    nameof(SetMeshVisibility),
+    RpcTarget.All,
+    false);
 
         transform.position = seat.position;
         transform.rotation = seat.rotation;
@@ -67,6 +71,10 @@ public class NetworkPlayer : MonoBehaviourPun
             return;
 
         mounted = false;
+        photonView.RPC(
+    nameof(SetMeshVisibility),
+    RpcTarget.All,
+    true);
         currentSeat = null;
 
         transform.position = exitPoint.position;
@@ -81,5 +89,16 @@ public class NetworkPlayer : MonoBehaviourPun
         GetComponent<ThirdPersonController>().enabled = state;
         GetComponent<StarterAssetsInputs>().enabled = state;
         GetComponent<CharacterController>().enabled = state;
+    }
+    [PunRPC]
+    void SetMeshVisibility(bool visible)
+    {
+        SkinnedMeshRenderer[] meshes =
+            GetComponentsInChildren<SkinnedMeshRenderer>(true);
+
+        foreach (SkinnedMeshRenderer mesh in meshes)
+        {
+            mesh.enabled = visible;
+        }
     }
 }
