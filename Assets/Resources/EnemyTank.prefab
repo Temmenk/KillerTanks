@@ -127,6 +127,8 @@ MonoBehaviour:
   canMove: 1
   canFire: 1
   tankRenderer: {fileID: 2329911211838053756}
+  despawnDelay: 5
+  destroyedColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &1195726666946726147
 GameObject:
   m_ObjectHideFlags: 0
@@ -252,6 +254,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  zone: 0
   damageEvent: 0
 --- !u!1 &1854852818109783672
 GameObject:
@@ -410,6 +413,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  zone: 1
   damageEvent: 2
 --- !u!1 &4328930308805263692
 GameObject:
@@ -569,6 +573,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  zone: 0
   damageEvent: 2
 --- !u!1 &7584260751694524385
 GameObject:
@@ -695,6 +700,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  zone: 0
   damageEvent: 0
 --- !u!1 &7606743919387058645
 GameObject:
@@ -823,6 +829,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
+  zone: 0
   damageEvent: 1
 --- !u!1 &8111941621920516234
 GameObject:
@@ -952,4 +959,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe9174fcd70d8994291ca28176776b61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox
-  damageEvent: 2
+  zone: 1
+  damageEvent: 0

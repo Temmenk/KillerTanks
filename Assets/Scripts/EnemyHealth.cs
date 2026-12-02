@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 using Photon.Pun;
+using System.Collections;
 
 public class EnemyHealth : MonoBehaviourPun
 {
@@ -28,6 +29,10 @@ public class EnemyHealth : MonoBehaviourPun
 
     [Header("Visual Components")]
     public Renderer tankRenderer;
+
+    [Header("Wreck Settings")]
+    public float despawnDelay = 5f;
+    public Color destroyedColor = Color.black;
 
     private bool destroyed;
     private NavMeshAgent agent;
@@ -114,16 +119,52 @@ public class EnemyHealth : MonoBehaviourPun
         }
     }
 
+    
     [PunRPC]
     public void Eliminate()
     {
-        if (!PhotonNetwork.IsMasterClient || destroyed)
+        if (destroyed)
             return;
 
         destroyed = true;
+
+        canMove = false;
+        canFire = false;
+
         currentState = TankState.Destroyed;
 
-        PhotonNetwork.Destroy(gameObject);
+        if (agent != null &&
+            agent.enabled &&
+            agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+        }
+
+        foreach (Renderer renderer in
+            GetComponentsInChildren<Renderer>())
+        {
+            foreach (Material material in renderer.materials)
+            {
+                material.color = destroyedColor;
+            }
+        }
+
+        Debug.Log("TARGET DESTROYED");
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            StartCoroutine(RemoveWreck());
+        }
+    }
+
+    IEnumerator RemoveWreck()
+    {
+        yield return new WaitForSeconds(despawnDelay);
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            PhotonNetwork.Destroy(gameObject);
+        }
     }
 
     [ContextMenu("Test Mobility Kill")]

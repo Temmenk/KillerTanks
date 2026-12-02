@@ -58,11 +58,12 @@ public class TankWeapons : MonoBehaviourPun
 
     void Fire()
     {
-        PhotonNetwork.Instantiate("Sabot",
+        PhotonNetwork.Instantiate(
+            selectedAmmo.ToString(),
             muzzlePoint.position,
             muzzlePoint.rotation);
 
-        Debug.Log("ON THE WAY!");
+        Debug.Log("ON THE WAY! " + selectedAmmo);
     }
 
     void UpdateReloadIndicator()
