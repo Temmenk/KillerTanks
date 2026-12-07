@@ -13,7 +13,7 @@ public class EnemySpawner : MonoBehaviour
     void Update()
     {
         if (!PhotonNetwork.InRoom ||
-            !PhotonNetwork.IsMasterClient)
+            !PhotonNetwork.IsMasterClient || TankScoreboard.MatchFinished)
             return;
 
         if (Time.time < nextSpawnTime)

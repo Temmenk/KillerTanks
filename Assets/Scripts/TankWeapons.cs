@@ -26,7 +26,7 @@ public class TankWeapons : MonoBehaviourPun
 
     void Update()
     {
-        if (!PhotonNetwork.InRoom) return;
+        if (!PhotonNetwork.InRoom || TankScoreboard.MatchFinished) return;
 
         if (tankCrew.gunnerID != PhotonNetwork.LocalPlayer.ActorNumber)
             return;
@@ -61,7 +61,8 @@ public class TankWeapons : MonoBehaviourPun
         PhotonNetwork.Instantiate(
             selectedAmmo.ToString(),
             muzzlePoint.position,
-            muzzlePoint.rotation);
+            muzzlePoint.rotation,
+            0, new object[] { tankCrew.photonView.ViewID });
 
         Debug.Log("ON THE WAY! " + selectedAmmo);
     }

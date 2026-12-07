@@ -5,15 +5,6 @@ using System.Collections;
 
 public class EnemyHealth : MonoBehaviourPun
 {
-    public enum TankState
-    {
-        Operational,
-        MobilityKill,
-        FirepowerKill,
-        Disabled,
-        Destroyed
-    }
-
     public enum DamageEvent
     {
         MovementDisabled,
@@ -22,36 +13,43 @@ public class EnemyHealth : MonoBehaviourPun
     }
 
     [Header("Tank Status")]
-    public TankState currentState = TankState.Operational;
-
     public bool canMove = true;
     public bool canFire = true;
+    public bool destroyed = false;
 
-    [Header("Visual Components")]
-    public Renderer tankRenderer;
+    [Header("Damage Visuals")]
+    public Transform mobilityVisuals;
+    public Transform firepowerVisuals;
+
+    public Color damagedColor = Color.red;
+    public Color destroyedColor = Color.black;
 
     [Header("Wreck Settings")]
     public float despawnDelay = 5f;
-    public Color destroyedColor = Color.black;
 
-    private bool destroyed;
     private NavMeshAgent agent;
-    private Color originalColor;
 
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-
-        if (tankRenderer != null)
-            originalColor = tankRenderer.material.color;
     }
 
-    public void ApplyDamageEvent(DamageEvent damage)
+    [PunRPC]
+    public void ReceiveDamageEvent(
+        int eventID, int tankID, PhotonMessageInfo info)
     {
-        if (destroyed)
+        if (!PhotonNetwork.IsMasterClient ||
+            destroyed ||
+            TankScoreboard.MatchFinished)
             return;
 
-        switch (damage)
+        PhotonView source = PhotonView.Find(tankID);
+
+        if (source == null ||
+            source.GetComponent<TankCrew>() == null)
+            return;
+
+        switch ((DamageEvent)eventID)
         {
             case DamageEvent.MovementDisabled:
                 canMove = false;
@@ -62,99 +60,68 @@ public class EnemyHealth : MonoBehaviourPun
                 break;
 
             case DamageEvent.Destroyed:
-                Eliminate();
+                canMove = false;
+                canFire = false;
+                break;
+
+            default:
                 return;
         }
 
-        UpdateState();
-    }
+        destroyed = !canMove && !canFire;
 
-    void UpdateState()
-    {
-        if (canMove && canFire)
-            currentState = TankState.Operational;
+        ApplyDamageState();
 
-        else if (!canMove && canFire)
-            currentState = TankState.MobilityKill;
+        photonView.RPC(
+            nameof(SyncDamage),
+            RpcTarget.OthersBuffered,
+            canMove,
+            canFire,
+            destroyed);
 
-        else if (canMove && !canFire)
-            currentState = TankState.FirepowerKill;
-
-        else
-            currentState = TankState.Disabled;
-
-        if (agent != null && agent.enabled && agent.isOnNavMesh)
-        {
-            agent.isStopped = !canMove;
-        }
-
-        UpdateColor();
-
-        Debug.Log("Enemy state: " + currentState);
-    }
-
-    void UpdateColor()
-    {
-        if (tankRenderer == null)
-            return;
-
-        switch (currentState)
-        {
-            case TankState.Operational:
-                tankRenderer.material.color = originalColor;
-                break;
-
-            case TankState.MobilityKill:
-                tankRenderer.material.color = Color.yellow;
-                break;
-
-            case TankState.FirepowerKill:
-                tankRenderer.material.color =
-                    new Color(1f, 0.5f, 0f);
-                break;
-
-            case TankState.Disabled:
-                tankRenderer.material.color = Color.red;
-                break;
-        }
-    }
-
-    
-    [PunRPC]
-    public void Eliminate()
-    {
         if (destroyed)
+        {
+            if (TankScoreboard.Instance != null)
+                TankScoreboard.Instance.AwardKill(tankID);
+
+            StartCoroutine(RemoveWreck());
+        }
+    }
+
+    [PunRPC]
+    void SyncDamage(bool move, bool fire, bool dead,
+                    PhotonMessageInfo info)
+    {
+        if (!info.Sender.IsMasterClient)
             return;
 
-        destroyed = true;
+        canMove = move;
+        canFire = fire;
+        destroyed = dead;
 
-        canMove = false;
-        canFire = false;
+        ApplyDamageState();
+    }
 
-        currentState = TankState.Destroyed;
-
+    void ApplyDamageState()
+    {
         if (agent != null &&
             agent.enabled &&
             agent.isOnNavMesh)
         {
-            agent.isStopped = true;
+            agent.isStopped = !canMove;
         }
 
-        foreach (Renderer renderer in
-            GetComponentsInChildren<Renderer>())
+        if (destroyed)
         {
-            foreach (Material material in renderer.materials)
-            {
-                material.color = destroyedColor;
-            }
+            ColorRenderers(transform, destroyedColor);
+            return;
         }
 
-        Debug.Log("TARGET DESTROYED");
+        if (!canMove)
+            ColorRenderers(mobilityVisuals, damagedColor);
 
-        if (PhotonNetwork.IsMasterClient)
-        {
-            StartCoroutine(RemoveWreck());
-        }
+        if (!canFire)
+            ColorRenderers(firepowerVisuals, damagedColor);
     }
 
     IEnumerator RemoveWreck()
@@ -162,35 +129,25 @@ public class EnemyHealth : MonoBehaviourPun
         yield return new WaitForSeconds(despawnDelay);
 
         if (PhotonNetwork.IsMasterClient)
-        {
             PhotonNetwork.Destroy(gameObject);
-        }
     }
 
-    [ContextMenu("Test Mobility Kill")]
-    void TestMobility()
+    void ColorRenderers(Transform root, Color color)
     {
-        photonView.RPC(
-            nameof(ReceiveDamageEvent),
-            RpcTarget.AllViaServer,
-            (int)DamageEvent.MovementDisabled);
-    }
-
-    [ContextMenu("Test Firepower Kill")]
-    void TestFirepower()
-    {
-        photonView.RPC(
-            nameof(ReceiveDamageEvent),
-            RpcTarget.AllViaServer,
-            (int)DamageEvent.FirepowerDisabled);
-    }
-    [PunRPC]
-    public void ReceiveDamageEvent(int eventID)
-    {
-        if (!System.Enum.IsDefined(
-            typeof(DamageEvent), eventID))
+        if (root == null)
             return;
 
-        ApplyDamageEvent((DamageEvent)eventID);
+        foreach (Renderer renderer in
+                 root.GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (Material material in renderer.materials)
+            {
+                if (material.HasProperty("_BaseColor"))
+                    material.SetColor("_BaseColor", color);
+
+                else if (material.HasProperty("_Color"))
+                    material.SetColor("_Color", color);
+            }
+        }
     }
 }

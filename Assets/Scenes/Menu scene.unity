@@ -1371,7 +1371,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93a2bf7516dd30b4d9f06cf11fe8819b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxPlayers: 4
+  maxPlayers: 6
 --- !u!4 &476592587
 Transform:
   m_ObjectHideFlags: 0

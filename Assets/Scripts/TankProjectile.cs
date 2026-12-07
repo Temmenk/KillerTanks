@@ -8,21 +8,23 @@ public class TankProjectile : MonoBehaviourPun
 
     public TankWeapons.AmmoType ammoType;
 
-    private int[,] penetrationMatrix =
-    {
-        {1, 1, 0}, // Sabot
-        {1, 0, 1}  // HEAT
-    };
+   
 
+    private int sourceTankID;
     private Rigidbody rb;
+    private bool hasCollided = false;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        object[] data = photonView.InstantiationData;
+        if (data != null && data.Length > 0 && data[0] is int id)
+            sourceTankID = id;
 
         if (photonView.IsMine)
         {
             rb.linearVelocity = transform.forward * speed;
+
             Invoke(nameof(DestroyRound), lifetime);
         }
         else
@@ -33,40 +35,24 @@ public class TankProjectile : MonoBehaviourPun
 
     void OnCollisionEnter(Collision collision)
     {
-        if (!photonView.IsMine)
+        if (!photonView.IsMine || hasCollided)
             return;
 
-        TestTarget target =
-            collision.gameObject.GetComponent<TestTarget>();
+        hasCollided = true;
 
         EnemyHitbox hitbox =
             collision.gameObject.GetComponent<EnemyHitbox>();
 
-        if (target != null && hitbox != null)
-        {
-            bool penetrated = CanPenetrate((int)hitbox.zone);
+        EnemyHealth enemy =
+            collision.gameObject.GetComponentInParent<EnemyHealth>();
 
-            if (penetrated)
-            {
-                Debug.Log("Penetration successful");
-                target.AcceptHit();
-            }
-            else
-            {
-                Debug.Log("Penetration rejected");
-            }
-        }
-        else
+        if (enemy != null && hitbox != null)
         {
-            EnemyHealth enemy =
-                collision.gameObject.GetComponentInParent<EnemyHealth>();
-
-            if (enemy != null)
-            {
-                enemy.photonView.RPC(
-                    nameof(EnemyHealth.Eliminate),
-                    RpcTarget.AllViaServer);
-            }
+            enemy.photonView.RPC(
+                nameof(EnemyHealth.ReceiveDamageEvent),
+                RpcTarget.MasterClient,
+                (int)hitbox.damageEvent,
+                sourceTankID);
         }
 
         DestroyRound();
@@ -75,16 +61,8 @@ public class TankProjectile : MonoBehaviourPun
     void DestroyRound()
     {
         if (photonView.IsMine)
+        {
             PhotonNetwork.Destroy(gameObject);
-    }
-
-    public bool CanPenetrate(int zone)
-    {
-        int ammo = (int)ammoType;
-
-        if (zone < 0 || zone >= 3)
-            return false;
-
-        return penetrationMatrix[ammo, zone] == 1;
+        }
     }
 }
