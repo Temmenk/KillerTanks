@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6899765623001687681}
   - component: {fileID: 3836745306774317262}
   - component: {fileID: 1717032165326905469}
+  - component: {fileID: 7963106714897912617}
   - component: {fileID: 8726821997709691371}
   - component: {fileID: 176977906167196719}
   - component: {fileID: 1154349648997754640}
@@ -45,7 +46,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 231032801017190321}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
   m_Name: 
@@ -68,7 +69,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 231032801017190321}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 627855c7f81362d41938ffe0b1475957, type: 3}
   m_Name: 
@@ -77,6 +78,33 @@ MonoBehaviour:
   m_SynchronizeRotation: 1
   m_SynchronizeScale: 0
   m_UseLocal: 1
+--- !u!114 &7963106714897912617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231032801017190321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 2659560420
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 0
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!114 &8726821997709691371
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89,6 +117,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6117f16e99733640bc4add1a8157288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
+  ShowTopMostFoldoutHeaderGroup: 1
+  roamRadius: 50
 --- !u!195 &176977906167196719
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -123,6 +153,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4acd608aa8a257e4fa6c006bd8e2526c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  ShowTopMostFoldoutHeaderGroup: 1
   canMove: 1
   canFire: 1
   destroyed: 0
@@ -131,6 +162,11 @@ MonoBehaviour:
   damagedColor: {r: 1, g: 0, b: 0, a: 1}
   destroyedColor: {r: 0, g: 0, b: 0, a: 1}
   despawnDelay: 5
+  health:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 100
 --- !u!1 &1195726666946726147
 GameObject:
   m_ObjectHideFlags: 0

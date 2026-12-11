@@ -1,78 +1,58 @@
 using UnityEngine;
-using Photon.Pun;
+using Unity.Netcode;
 using TMPro;
-using System.Collections.Generic;
 using System.Text;
 
-public class TankScoreboard : MonoBehaviourPun
+public class TankScoreboard : NetworkBehaviour
 {
     public static TankScoreboard Instance;
-    public TankCrew[] tanks;
-    public TMP_Text scoreboardText;
-    public TMP_Text winnerText;
+    public NetcodeTankCrew[] tanks;
+    public TMP_Text scoreboardText, winnerText;
     public int killsToWin = 10;
-
-    private readonly Dictionary<int, int> kills = new();
-    private int winnerID;
-    public static bool MatchFinished => Instance != null && Instance.winnerID != 0;
-
-    void Awake() { Instance = this; }
-    void OnDestroy() { if (Instance == this) Instance = null; }
-
-    public void AwardKill(int tankID)
+    private NetworkList<int> kills;
+    private NetworkVariable<int> winner = new(-1);
+    public static bool MatchFinished => Instance != null && Instance.IsSpawned && Instance.winner.Value >= 0;
+    void Awake() { Instance = this; kills = new NetworkList<int>(); }
+    public override void OnNetworkSpawn()
     {
-        if (!PhotonNetwork.IsMasterClient || MatchFinished) return;
-        bool found = false;
-        foreach (TankCrew tank in tanks)
-            if (tank != null && tank.photonView.ViewID == tankID) found = true;
-        if (!found) return;
-        int score = GetKills(tankID) + 1;
-        int winner = score >= killsToWin ? tankID : 0;
-        SetScore(tankID, score, winner);
-        photonView.RPC(nameof(SyncScore), RpcTarget.OthersBuffered, tankID, score, winner);
+        if (IsServer)
+        {
+            kills.Clear();
+            for (int i = 0; tanks != null && i < tanks.Length; i++) kills.Add(0);
+        }
     }
-
-    [PunRPC]
-    void SyncScore(int tankID, int score, int winner, PhotonMessageInfo info)
+    public void AwardKill(ulong tankID)
     {
-        if (info.Sender.IsMasterClient) SetScore(tankID, score, winner);
+        if (!IsServer || !IsSpawned || MatchFinished || tanks == null) return;
+        for (int i = 0; i < tanks.Length && i < kills.Count; i++)
+        {
+            if (tanks[i] == null || !tanks[i].IsSpawned || tanks[i].NetworkObjectId != tankID) continue;
+            kills[i] = kills[i] + 1;
+            if (kills[i] >= killsToWin) winner.Value = i;
+            break;
+        }
     }
-
-    void SetScore(int tankID, int score, int winner)
-    {
-        kills[tankID] = score;
-        if (winner != 0) winnerID = winner;
-    }
-
-    int GetKills(int tankID) => kills.TryGetValue(tankID, out int count) ? count : 0;
-
-    string PlayerName(int id)
-    {
-        if (id < 0 || !PhotonNetwork.InRoom) return "EMPTY";
-        var player = PhotonNetwork.CurrentRoom.GetPlayer(id);
-        return player == null ? "EMPTY" : string.IsNullOrWhiteSpace(player.NickName)
-            ? "Player " + id : player.NickName;
-    }
-
+    string PlayerName(ulong id) => id == ulong.MaxValue ? "EMPTY" : "Player " + id;
     void Update()
     {
-        if (!PhotonNetwork.InRoom) return;
-        StringBuilder text = new StringBuilder();
-        string winner = "";
-        for (int i = 0; i < tanks.Length; i++)
+        if (!IsSpawned || tanks == null) return;
+        var text = new StringBuilder();
+        for (int i = 0; i < tanks.Length && i < kills.Count; i++)
         {
-            TankCrew tank = tanks[i];
+            var tank = tanks[i];
             if (tank == null) continue;
-            int id = tank.photonView.ViewID;
-            string name = "TANK " + (i + 1);
-            text.AppendLine(name + "   " + GetKills(id) + " / " + killsToWin);
-            text.AppendLine("Commander: " + PlayerName(tank.commanderID));
-            text.AppendLine("Gunner: " + PlayerName(tank.gunnerID));
-            text.AppendLine("Driver: " + PlayerName(tank.driverID));
+            text.AppendLine($"TANK {i + 1}   {kills[i]} / {killsToWin}");
+            text.AppendLine("Commander: " + PlayerName(tank.commanderID.Value));
+            text.AppendLine("Gunner: " + PlayerName(tank.gunnerID.Value));
+            text.AppendLine("Driver: " + PlayerName(tank.driverID.Value));
             text.AppendLine();
-            if (id == winnerID) winner = name + " WINS!";
         }
         if (scoreboardText != null) scoreboardText.text = text.ToString();
-        if (winnerText != null) winnerText.text = winner;
+        if (winnerText != null) winnerText.text = winner.Value < 0 ? "" : $"TANK {winner.Value + 1} WINS!";
+    }
+    public override void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        base.OnDestroy();
     }
 }

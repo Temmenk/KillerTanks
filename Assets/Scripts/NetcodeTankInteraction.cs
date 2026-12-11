@@ -1,43 +1,48 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Photon.Pun;
 
-public class TankInteraction : MonoBehaviour
+public class NetcodeTankInteraction : MonoBehaviour
 {
     public GameObject crewSelectionPanel;
 
-    private NetworkPlayer nearbyPlayer;
+    private NetcodePlayer nearbyPlayer;
 
     void Update()
     {
         if (Keyboard.current == null)
             return;
 
-        if (nearbyPlayer == null ||
-            nearbyPlayer.IsMounted)
+        if (nearbyPlayer == null || nearbyPlayer.IsMounted)
             return;
 
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            OpenMenu();
+            if (crewSelectionPanel.activeSelf)
+                CloseMenu();
+            else
+                OpenMenu();
+        }
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if (crewSelectionPanel.activeSelf)
+                CloseMenu();
         }
     }
 
     void OnTriggerEnter(Collider other)
     {
-        NetworkPlayer player =
-            other.GetComponentInParent<NetworkPlayer>();
+        NetcodePlayer player =
+            other.GetComponentInParent<NetcodePlayer>();
 
-        if (player != null && player.photonView.IsMine)
-        {
+        if (player != null && player.IsOwner)
             nearbyPlayer = player;
-        }
     }
 
     void OnTriggerExit(Collider other)
     {
-        NetworkPlayer player =
-            other.GetComponentInParent<NetworkPlayer>();
+        NetcodePlayer player =
+            other.GetComponentInParent<NetcodePlayer>();
 
         if (player != null && player == nearbyPlayer)
         {
@@ -50,8 +55,7 @@ public class TankInteraction : MonoBehaviour
 
     public void OpenMenu()
     {
-        if (nearbyPlayer == null ||
-            nearbyPlayer.IsMounted)
+        if (nearbyPlayer == null || nearbyPlayer.IsMounted)
             return;
 
         crewSelectionPanel.SetActive(true);

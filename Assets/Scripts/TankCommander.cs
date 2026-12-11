@@ -1,20 +1,17 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Photon.Pun;
+using Unity.Netcode;
 
-public class TankCommander : MonoBehaviourPun
+public class TankCommander : NetworkBehaviour
 {
-    public TankCrew tankCrew;
+    public NetcodeTankCrew tankCrew;
 
-    [Header("CITV Components")]
+    [Header("Camera Components")]
     public Transform citv;
     public Camera citvCamera;
 
-    [Header("CITV Settings")]
-    public float traverseSpeed = 60f;
-    public float elevationSpeed = 30f;
+    [Header("Camera Settings")]
     public float mouseSensitivity = 0.15f;
-
     public float minElevation = -15f;
     public float maxElevation = 45f;
 
@@ -23,12 +20,8 @@ public class TankCommander : MonoBehaviourPun
     public float narrowFOV = 15f;
     public float zoomSpeed = 5f;
 
-    [Header("Network Settings")]
-    public float syncRate = 0.05f;
-
-    private float traverseAngle;
-    private float elevationAngle;
-    private float nextSyncTime;
+    private float yaw;
+    private float pitch;
 
     private Quaternion citvStart;
     private Quaternion cameraStart;
@@ -41,95 +34,39 @@ public class TankCommander : MonoBehaviourPun
 
     void Update()
     {
-        if (!PhotonNetwork.InRoom)
+        if (!IsSpawned || !IsClient)
             return;
 
-        if (tankCrew.commanderID ==
-            PhotonNetwork.LocalPlayer.ActorNumber)
-        {
-            HandleInput();
-        }
+        if (tankCrew.commanderID.Value !=
+            NetworkManager.LocalClientId)
+            return;
 
-        ApplyRotation();
-    }
-
-    void HandleInput()
-    {
         if (Mouse.current == null)
             return;
 
         Vector2 mouse = Mouse.current.delta.ReadValue();
 
-        float maxTraverse = traverseSpeed * Time.deltaTime;
-        float maxElevate = elevationSpeed * Time.deltaTime;
+        yaw += mouse.x * mouseSensitivity;
+        pitch -= mouse.y * mouseSensitivity;
 
-        traverseAngle += Mathf.Clamp(
-            mouse.x * mouseSensitivity,
-            -maxTraverse,
-            maxTraverse
-        );
+        pitch = Mathf.Clamp(
+            pitch, -maxElevation, -minElevation);
 
-        elevationAngle += Mathf.Clamp(
-            -mouse.y * mouseSensitivity,
-            -maxElevate,
-            maxElevate
-        );
-
-        traverseAngle = Mathf.Repeat(traverseAngle, 360f);
-
-        elevationAngle = Mathf.Clamp(
-            elevationAngle,
-            -maxElevation,
-            -minElevation
-        );
-
-        // Mouse wheel zoom
-        float scroll = Mouse.current.scroll.ReadValue().y;
-
-        citvCamera.fieldOfView = Mathf.Clamp(
-            citvCamera.fieldOfView -
-            Mathf.Sign(scroll) * zoomSpeed *
-            (scroll != 0 ? 1f : 0f),
-            narrowFOV,
-            wideFOV
-        );
-
-        // Synchronize CITV rotation
-        if (Time.time >= nextSyncTime)
-        {
-            photonView.RPC(
-                nameof(SyncCITV),
-                RpcTarget.Others,
-                traverseAngle,
-                elevationAngle
-            );
-
-            nextSyncTime = Time.time + syncRate;
-        }
-    }
-
-    [PunRPC]
-    void SyncCITV(float traverse, float elevation,
-                  PhotonMessageInfo info)
-    {
-        if (info.Sender.ActorNumber != tankCrew.commanderID)
-            return;
-
-        traverseAngle = traverse;
-
-        elevationAngle = Mathf.Clamp(
-            elevation,
-            -maxElevation,
-            -minElevation
-        );
-    }
-
-    void ApplyRotation()
-    {
         citv.localRotation = citvStart *
-            Quaternion.Euler(0, traverseAngle, 0);
+            Quaternion.Euler(0, yaw, 0);
 
         citvCamera.transform.localRotation = cameraStart *
-            Quaternion.Euler(elevationAngle, 0, 0);
+            Quaternion.Euler(pitch, 0, 0);
+
+        float scroll = Mouse.current.scroll.ReadValue().y;
+
+        if (scroll != 0)
+        {
+            citvCamera.fieldOfView = Mathf.Clamp(
+                citvCamera.fieldOfView -
+                Mathf.Sign(scroll) * zoomSpeed,
+                narrowFOV,
+                wideFOV);
+        }
     }
 }

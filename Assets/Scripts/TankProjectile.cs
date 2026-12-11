@@ -1,68 +1,17 @@
 using UnityEngine;
-using Photon.Pun;
+using Unity.Netcode;
 
-public class TankProjectile : MonoBehaviourPun
+public class TankProjectile : NetworkBehaviour
 {
-    public float speed = 300f;
-    public float lifetime = 10f;
-
+    public float speed = 300f, lifetime = 10f;
     public TankWeapons.AmmoType ammoType;
-
-   
-
-    private int sourceTankID;
-    private Rigidbody rb;
-    private bool hasCollided = false;
-
-    void Start()
+    public override void OnNetworkSpawn()
     {
-        rb = GetComponent<Rigidbody>();
-        object[] data = photonView.InstantiationData;
-        if (data != null && data.Length > 0 && data[0] is int id)
-            sourceTankID = id;
-
-        if (photonView.IsMine)
-        {
-            rb.linearVelocity = transform.forward * speed;
-
-            Invoke(nameof(DestroyRound), lifetime);
-        }
-        else
-        {
-            rb.isKinematic = true;
-        }
+        if (IsServer) Invoke(nameof(Remove), lifetime);
     }
-
-    void OnCollisionEnter(Collision collision)
+    void Remove()
     {
-        if (!photonView.IsMine || hasCollided)
-            return;
-
-        hasCollided = true;
-
-        EnemyHitbox hitbox =
-            collision.gameObject.GetComponent<EnemyHitbox>();
-
-        EnemyHealth enemy =
-            collision.gameObject.GetComponentInParent<EnemyHealth>();
-
-        if (enemy != null && hitbox != null)
-        {
-            enemy.photonView.RPC(
-                nameof(EnemyHealth.ReceiveDamageEvent),
-                RpcTarget.MasterClient,
-                (int)hitbox.damageEvent,
-                sourceTankID);
-        }
-
-        DestroyRound();
+        if (IsServer && IsSpawned) NetworkObject.Despawn();
     }
-
-    void DestroyRound()
-    {
-        if (photonView.IsMine)
-        {
-            PhotonNetwork.Destroy(gameObject);
-        }
-    }
+    public override void OnNetworkDespawn() { CancelInvoke(); }
 }

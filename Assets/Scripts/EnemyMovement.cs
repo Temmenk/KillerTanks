@@ -1,26 +1,53 @@
 using UnityEngine;
 using UnityEngine.AI;
-using Photon.Pun;
+using Unity.Netcode;
 
-public class EnemyMovement : MonoBehaviourPun
+public class EnemyMovement : NetworkBehaviour
 {
-    private NavMeshAgent agent;
+    public float roamRadius = 50f;
 
-    void Start()
+    private NavMeshAgent agent;
+    private Vector3 spawnPosition;
+
+    public override void OnNetworkSpawn()
     {
         agent = GetComponent<NavMeshAgent>();
+        agent.enabled = IsServer;
 
-        agent.enabled = PhotonNetwork.IsMasterClient;
-
-        if (!agent.enabled)
+        if (!IsServer)
             return;
 
-        GameObject destination =
-            GameObject.FindGameObjectWithTag("NPCInterest");
+        spawnPosition = transform.position;
+    }
 
-        if (destination != null && agent.isOnNavMesh)
+    void Update()
+    {
+        if (!IsSpawned || !IsServer)
+            return;
+
+        if (!agent.enabled || !agent.isOnNavMesh)
+            return;
+
+        if (!agent.pathPending &&
+            (!agent.hasPath ||
+             agent.remainingDistance <= agent.stoppingDistance))
         {
-            agent.SetDestination(destination.transform.position);
+            PickDestination();
+        }
+    }
+
+    void PickDestination()
+    {
+        Vector3 position = spawnPosition +
+            Random.insideUnitSphere * roamRadius;
+
+        if (NavMesh.SamplePosition(
+            position,
+            out NavMeshHit hit,
+            20f,
+            NavMesh.AllAreas))
+        {
+            agent.SetDestination(hit.position);
         }
     }
 }

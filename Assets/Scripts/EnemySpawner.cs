@@ -1,8 +1,9 @@
 using UnityEngine;
-using Photon.Pun;
+using Unity.Netcode;
 
-public class EnemySpawner : MonoBehaviour
+public class EnemySpawner : NetworkBehaviour
 {
+    public NetworkObject enemyPrefab;
     public Transform[] spawnPoints;
 
     public float spawnInterval = 5f;
@@ -12,34 +13,32 @@ public class EnemySpawner : MonoBehaviour
 
     void Update()
     {
-        if (!PhotonNetwork.InRoom ||
-            !PhotonNetwork.IsMasterClient || TankScoreboard.MatchFinished)
+        if (!IsSpawned || !IsServer)
             return;
 
         if (Time.time < nextSpawnTime)
             return;
 
-        int enemyCount =
-            FindObjectsByType<EnemyHealth>(
-                FindObjectsSortMode.None).Length;
-
-        if (enemyCount < maxEnemies &&
-            spawnPoints.Length > 0)
-        {
-            SpawnEnemy();
-        }
-
         nextSpawnTime = Time.time + spawnInterval;
-    }
 
-    void SpawnEnemy()
-    {
+        int enemyCount =
+            FindObjectsByType<EnemyMovement>().Length;
+
+        if (enemyCount >= maxEnemies)
+            return;
+
+        if (enemyPrefab == null ||
+            spawnPoints.Length == 0)
+            return;
+
         Transform spawn = spawnPoints[
             Random.Range(0, spawnPoints.Length)];
 
-        PhotonNetwork.InstantiateRoomObject(
-            "EnemyTank",
+        NetworkObject enemy = Instantiate(
+            enemyPrefab,
             spawn.position,
             spawn.rotation);
+
+        enemy.Spawn();
     }
 }

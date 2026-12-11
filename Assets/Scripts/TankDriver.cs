@@ -1,32 +1,37 @@
 using UnityEngine;
+using Unity.Netcode;
 using UnityEngine.InputSystem;
-using Photon.Pun;
 
-public class TankDriver : MonoBehaviourPun
+public class TankDriver : NetworkBehaviour
 {
-    public TankCrew tankCrew;
+    public NetcodeTankCrew tankCrew;
     public Rigidbody rb;
 
     [Header("Driving Settings")]
     public float forwardSpeed = 15f;
     public float reverseSpeed = 5f;
     public float turnSpeed = 30f;
+    public float acceleration = 3f;
+    public float braking = 6f;
+    public float brakeStrength = 20f;
+    private bool brakeInput;
 
     private float moveInput;
     private float turnInput;
+    private float currentSpeed;
 
     private float nextSyncTime;
     private float lastInputTime;
 
-    private int inputDriverID = -1;
+    private ulong inputDriverID = ulong.MaxValue;
 
     void Update()
     {
-        if (!PhotonNetwork.InRoom)
+        if (!IsSpawned || !IsClient)
             return;
 
-        if (tankCrew.driverID !=
-            PhotonNetwork.LocalPlayer.ActorNumber)
+        if (tankCrew.driverID.Value !=
+            NetworkManager.LocalClientId)
             return;
 
         if (Keyboard.current == null)
@@ -47,83 +52,78 @@ public class TankDriver : MonoBehaviourPun
         if (Keyboard.current.dKey.isPressed)
             turn += 1f;
 
-        if (photonView.IsMine)
-        {
-            moveInput = move;
-            turnInput = turn;
-            inputDriverID = tankCrew.driverID;
-            lastInputTime = Time.time;
-        }
-        else if (Time.time >= nextSyncTime)
-        {
-            photonView.RPC(
-                nameof(SyncDriverInput),
-                photonView.Controller,
-                move,
-                turn
-            );
+        bool brake = Keyboard.current.spaceKey.isPressed;
 
+        if (Time.time >= nextSyncTime)
+        {
+            SubmitInputRpc(move, turn, brake);
             nextSyncTime = Time.time + 0.05f;
         }
     }
 
-    [PunRPC]
-    void SyncDriverInput(float move, float turn,
-                         PhotonMessageInfo info)
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    void SubmitInputRpc(float move, float turn,
+                    bool brake,
+                    RpcParams rpcParams = default)
     {
-        if (!photonView.IsMine)
-            return;
+        ulong sender = rpcParams.Receive.SenderClientId;
 
-        // Only accept input from the assigned driver
-        if (info.Sender.ActorNumber != tankCrew.driverID)
+        if (sender != tankCrew.driverID.Value)
             return;
 
         moveInput = Mathf.Clamp(move, -1f, 1f);
         turnInput = Mathf.Clamp(turn, -1f, 1f);
+        brakeInput = brake;
 
-        inputDriverID = info.Sender.ActorNumber;
+        inputDriverID = sender;
         lastInputTime = Time.time;
     }
 
     void FixedUpdate()
     {
-        if (!PhotonNetwork.InRoom)
+        if (!IsSpawned || !IsServer)
             return;
 
-        if (!photonView.IsMine)
-            return;
-
-        // Stop if the driver exits or changes
-        if (tankCrew.driverID == -1 ||
-            inputDriverID != tankCrew.driverID ||
+        if (tankCrew.driverID.Value == ulong.MaxValue ||
+            inputDriverID != tankCrew.driverID.Value ||
             Time.time - lastInputTime > 0.5f)
         {
             moveInput = 0f;
             turnInput = 0f;
-            return;
+            brakeInput = false;
         }
 
-        float speed;
+        float targetSpeed = moveInput >= 0f
+    ? moveInput * forwardSpeed
+    : moveInput * reverseSpeed;
 
-        if (moveInput >= 0)
-            speed = moveInput * forwardSpeed;
-        else
-            speed = moveInput * reverseSpeed;
+        float rate = moveInput == 0f
+            ? braking
+            : acceleration;
+
+        if (brakeInput)
+        {
+            targetSpeed = 0f;
+            rate = brakeStrength;
+        }
+        ;
+
+        currentSpeed = Mathf.MoveTowards(
+            currentSpeed,
+            targetSpeed,
+            rate * Time.fixedDeltaTime);
 
         rb.MovePosition(
             rb.position +
-            transform.forward * speed *
-            Time.fixedDeltaTime
-        );
+            transform.forward * currentSpeed *
+            Time.fixedDeltaTime);
 
         rb.MoveRotation(
             rb.rotation *
             Quaternion.Euler(
-                0,
+                0f,
                 turnInput * turnSpeed *
                 Time.fixedDeltaTime,
-                0
-            )
-        );
+                0f));
     }
 }
