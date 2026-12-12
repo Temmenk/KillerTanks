@@ -2177,7 +2177,7 @@ MonoBehaviour:
   GroundedRadius: 0.28
   GroundLayers:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 8
   CinemachineCameraTarget: {fileID: 6935725927915008051}
   TopClamp: 70
   BottomClamp: -30
@@ -2329,7 +2329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 408019873
+  GlobalObjectIdHash: 911978455
   InScenePlacedSourceGlobalObjectIdHash: 911978455
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -2404,6 +2404,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetcodePlayer
   ShowTopMostFoldoutHeaderGroup: 1
   cameraTarget: {fileID: 1430679206857529176}
+  mounted:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
 --- !u!1 &6924181384581890819
 GameObject:
   m_ObjectHideFlags: 0

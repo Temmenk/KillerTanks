@@ -14,6 +14,25 @@ public class TankDriver : NetworkBehaviour
     public float acceleration = 3f;
     public float braking = 6f;
     public float brakeStrength = 20f;
+
+    [Header("Terrain Following")]
+    public Transform frontLeft;
+    public Transform frontRight;
+    public Transform rearLeft;
+    public Transform rearRight;
+
+    [Header("Distributed Ground Detection")]
+    public TankSuspension suspension;
+    public float maxHullTilt = 45f;
+    public float allowedCompression = 0.15f;
+
+    private Vector3[] wheelOffsets;
+
+    public LayerMask groundLayer;
+    public float groundClearance = 0.2f;
+    public float groundFollowSpeed = 8f;
+    public float rotationSmoothness = 5f;
+
     private bool brakeInput;
 
     private float moveInput;
@@ -22,6 +41,7 @@ public class TankDriver : NetworkBehaviour
 
     private float nextSyncTime;
     private float lastInputTime;
+    private float headingAngle;
 
     private ulong inputDriverID = ulong.MaxValue;
 
@@ -113,17 +133,144 @@ public class TankDriver : NetworkBehaviour
             targetSpeed,
             rate * Time.fixedDeltaTime);
 
-        rb.MovePosition(
-            rb.position +
-            transform.forward * currentSpeed *
-            Time.fixedDeltaTime);
+        headingAngle += turnInput * turnSpeed *
+     Time.fixedDeltaTime;
 
-        rb.MoveRotation(
-            rb.rotation *
-            Quaternion.Euler(
-                0f,
-                turnInput * turnSpeed *
-                Time.fixedDeltaTime,
-                0f));
+        Quaternion heading = Quaternion.Euler(
+            0f, headingAngle, 0f);
+
+        Vector3 direction = heading * Vector3.forward;
+
+        Vector3 nextPosition = rb.position +
+            direction * currentSpeed * Time.fixedDeltaTime;
+
+        FollowTerrain(nextPosition, heading);
+    }
+    bool GetGroundPoint(Vector3 point, out Vector3 ground)
+    {
+        Vector3 origin = point + Vector3.up * 5f;
+
+        if (Physics.Raycast(origin, Vector3.down,
+            out RaycastHit hit, 15f, groundLayer))
+        {
+            ground = hit.point;
+            return true;
+        }
+
+        ground = point;
+        return false;
+    }
+
+    void FollowTerrain(Vector3 position, Quaternion rotation)
+    {
+        if (wheelOffsets == null || wheelOffsets.Length == 0)
+            return;
+
+        Vector3 normalSum = Vector3.zero;
+        float highestRequiredHeight = float.NegativeInfinity;
+
+        int contacts = 0;
+
+        Quaternion heading = rotation;
+
+        // Calculate the average terrain normal.
+        foreach (Vector3 offset in wheelOffsets)
+        {
+            Vector3 sample = position + heading * offset;
+
+            Vector3 origin = sample + Vector3.up * 5f;
+
+            if (Physics.Raycast(origin, Vector3.down,
+                out RaycastHit hit, 15f, groundLayer,
+                QueryTriggerInteraction.Ignore))
+            {
+                normalSum += hit.normal;
+                contacts++;
+            }
+        }
+
+        if (contacts == 0)
+            return;
+
+        Vector3 normal = normalSum.normalized;
+
+        normal = Vector3.RotateTowards(
+            Vector3.up,
+            normal,
+            maxHullTilt * Mathf.Deg2Rad,
+            0f);
+
+        Vector3 forward = Vector3.ProjectOnPlane(
+            heading * Vector3.forward, normal).normalized;
+
+        Quaternion targetRotation =
+            Quaternion.LookRotation(forward, normal);
+
+        rotation = Quaternion.Slerp(
+    rb.rotation,
+    targetRotation,
+    rotationSmoothness * Time.fixedDeltaTime);
+
+        // Calculate the height required by each wheel.
+        foreach (Vector3 offset in wheelOffsets)
+        {
+            Vector3 rotatedOffset = rotation * offset;
+
+            Vector3 sample = position + rotatedOffset;
+
+            if (Physics.Raycast(
+                sample + Vector3.up * 5f,
+                Vector3.down,
+                out RaycastHit hit,
+                15f,
+                groundLayer,
+                QueryTriggerInteraction.Ignore))
+            {
+                float requiredHeight =
+                    hit.point.y +
+                    suspension.wheelRadius -
+                    rotatedOffset.y -
+                    allowedCompression;
+
+                highestRequiredHeight = Mathf.Max(
+                    highestRequiredHeight,
+                    requiredHeight);
+            }
+        }
+
+        if (!float.IsNegativeInfinity(highestRequiredHeight))
+        {
+            position.y = Mathf.Lerp(
+                rb.position.y,
+                highestRequiredHeight,
+                groundFollowSpeed * Time.fixedDeltaTime);
+        }
+
+        rb.MovePosition(position);
+        rb.MoveRotation(rotation);
+    }
+    void Start()
+    {
+        headingAngle = rb.rotation.eulerAngles.y;
+        int leftCount = suspension.leftWheels.Length;
+        int rightCount = suspension.rightWheels.Length;
+
+        wheelOffsets = new Vector3[leftCount + rightCount];
+
+        int index = 0;
+
+        foreach (Transform wheel in suspension.leftWheels)
+        {
+            wheelOffsets[index++] =
+                Quaternion.Inverse(rb.rotation) *
+                (wheel.position - rb.position);
+        }
+
+        foreach (Transform wheel in suspension.rightWheels)
+        {
+            wheelOffsets[index++] =
+                Quaternion.Inverse(rb.rotation) *
+                (wheel.position - rb.position);
+        }
     }
 }
