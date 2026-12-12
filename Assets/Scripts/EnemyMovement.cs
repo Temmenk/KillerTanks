@@ -4,10 +4,8 @@ using Unity.Netcode;
 
 public class EnemyMovement : NetworkBehaviour
 {
-    public float roamRadius = 50f;
-
     private NavMeshAgent agent;
-    private Vector3 spawnPosition;
+    private Transform destination;
 
     public override void OnNetworkSpawn()
     {
@@ -17,7 +15,17 @@ public class EnemyMovement : NetworkBehaviour
         if (!IsServer)
             return;
 
-        spawnPosition = transform.position;
+        GameObject target =
+            GameObject.FindGameObjectWithTag("NPCInterest");
+
+        if (target != null)
+        {
+            destination = target.transform;
+        }
+        else
+        {
+            Debug.LogWarning("NPCInterest not found!");
+        }
     }
 
     void Update()
@@ -28,26 +36,9 @@ public class EnemyMovement : NetworkBehaviour
         if (!agent.enabled || !agent.isOnNavMesh)
             return;
 
-        if (!agent.pathPending &&
-            (!agent.hasPath ||
-             agent.remainingDistance <= agent.stoppingDistance))
-        {
-            PickDestination();
-        }
-    }
+        if (destination == null)
+            return;
 
-    void PickDestination()
-    {
-        Vector3 position = spawnPosition +
-            Random.insideUnitSphere * roamRadius;
-
-        if (NavMesh.SamplePosition(
-            position,
-            out NavMeshHit hit,
-            20f,
-            NavMesh.AllAreas))
-        {
-            agent.SetDestination(hit.position);
-        }
+        agent.SetDestination(destination.position);
     }
 }
