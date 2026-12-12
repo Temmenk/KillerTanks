@@ -3,15 +3,59 @@ using Unity.Netcode;
 
 public class TankProjectile : NetworkBehaviour
 {
-    public float speed = 300f, lifetime = 10f;
+    public float lifetime = 10f;
     public TankWeapons.AmmoType ammoType;
+
+    private ulong sourceTankID;
+    private bool hasCollided;
+
+    public void Initialize(ulong tankID,
+        TankWeapons.AmmoType ammo)
+    {
+        sourceTankID = tankID;
+        ammoType = ammo;
+    }
+
     public override void OnNetworkSpawn()
     {
-        if (IsServer) Invoke(nameof(Remove), lifetime);
+        hasCollided = false;
+
+        if (IsServer)
+            Invoke(nameof(Remove), lifetime);
     }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (!IsServer || !IsSpawned || hasCollided)
+            return;
+
+        hasCollided = true;
+
+        EnemyHitbox hitbox =
+            collision.collider.GetComponent<EnemyHitbox>();
+
+        if (hitbox != null)
+        {
+            EnemyHealth enemy =
+                hitbox.GetComponentInParent<EnemyHealth>();
+
+            if (enemy != null && !enemy.destroyed)
+            {
+               
+            }
+        }
+
+        Remove();
+    }
+
     void Remove()
     {
-        if (IsServer && IsSpawned) NetworkObject.Despawn();
+        if (IsServer && IsSpawned)
+            NetworkObject.Despawn();
     }
-    public override void OnNetworkDespawn() { CancelInvoke(); }
+
+    public override void OnNetworkDespawn()
+    {
+        CancelInvoke();
+    }
 }

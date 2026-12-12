@@ -1096,7 +1096,9 @@ MonoBehaviour:
   turret: {fileID: 2975589759701568716}
   gunPivot: {fileID: 2289184340407468834}
   minElevation: -10
-  maxElevation: 35
+  maxElevation: 20
+  animationSpeed: 60
+  smoothSpeed: 10
   syncRate: 0.05
 --- !u!114 &-7944094398407057884
 MonoBehaviour:

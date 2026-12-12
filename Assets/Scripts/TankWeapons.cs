@@ -50,19 +50,27 @@ public class TankWeapons : NetworkBehaviour
         if (Mouse.current != null &&
             Mouse.current.leftButton.wasPressedThisFrame)
         {
-            RequestFireRpc();
+            RequestFireRpc(selectedAmmo);
         }
 
         UpdateHUD();
     }
 
     [Rpc(SendTo.Server,
-        InvokePermission = RpcInvokePermission.Everyone)]
-    void RequestFireRpc(RpcParams rpcParams = default)
+    InvokePermission = RpcInvokePermission.Everyone)]
+    void RequestFireRpc(
+    AmmoType requestedAmmo,
+    RpcParams rpcParams = default)
     {
-        ulong sender = rpcParams.Receive.SenderClientId;
+        if (tankCrew == null)
+            return;
 
-        if (sender != tankCrew.gunnerID.Value)
+        if (rpcParams.Receive.SenderClientId !=
+            tankCrew.gunnerID.Value)
+            return;
+
+        if (requestedAmmo != AmmoType.Sabot &&
+            requestedAmmo != AmmoType.HEAT)
             return;
 
         double now = NetworkManager.ServerTime.Time;
@@ -70,6 +78,22 @@ public class TankWeapons : NetworkBehaviour
         if (now < readyTime.Value)
             return;
 
+        if (requestedAmmo == AmmoType.Sabot)
+        {
+            if (sabotAmmo.Value <= 0)
+                return;
+
+            sabotAmmo.Value--;
+        }
+        else
+        {
+            if (heatAmmo.Value <= 0)
+                return;
+
+            heatAmmo.Value--;
+        }
+
+        selectedAmmo = requestedAmmo;
         readyTime.Value = now + reloadTime;
 
         PlayFiringEffectsRpc();
@@ -89,17 +113,44 @@ public class TankWeapons : NetworkBehaviour
 
     void UpdateHUD()
     {
-        if (ammoIndicator != null)
-            ammoIndicator.text = selectedAmmo.ToString();
+        int remainingAmmo =
+            selectedAmmo == AmmoType.Sabot
+            ? sabotAmmo.Value
+            : heatAmmo.Value;
 
-        double remaining = readyTime.Value -
-            NetworkManager.ServerTime.Time;
+        if (ammoIndicator != null)
+        {
+            ammoIndicator.text =
+                $"{selectedAmmo}: {remainingAmmo}";
+        }
+
+        double remaining =
+            readyTime.Value - NetworkManager.ServerTime.Time;
 
         if (reloadIndicator != null)
         {
-            reloadIndicator.text = remaining > 0
-                ? $"RELOADING: {remaining:F1}"
-                : "READY";
+            if (remaining > 0)
+                reloadIndicator.text =
+                    $"RELOADING: {remaining:F1}";
+            else if (remainingAmmo <= 0)
+                reloadIndicator.text = "EMPTY";
+            else
+                reloadIndicator.text = "READY";
         }
+    }
+    [Header("Ammunition")]
+    public int startingSabot = 20;
+    public int startingHEAT = 20;
+
+    public NetworkVariable<int> sabotAmmo = new(0);
+    public NetworkVariable<int> heatAmmo = new(0);
+
+    public override void OnNetworkSpawn()
+    {
+        if (!IsServer)
+            return;
+
+        sabotAmmo.Value = startingSabot;
+        heatAmmo.Value = startingHEAT;
     }
 }

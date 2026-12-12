@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2659560420
+  GlobalObjectIdHash: 1618265306
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -78,7 +78,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   ShowTopMostFoldoutHeaderGroup: 1
-  roamRadius: 50
 --- !u!195 &176977906167196719
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -114,19 +113,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   ShowTopMostFoldoutHeaderGroup: 1
-  canMove: 1
-  canFire: 1
-  destroyed: 0
-  mobilityVisuals: {fileID: 4271792247661781177}
-  firepowerVisuals: {fileID: 8143551223383421579}
-  damagedColor: {r: 1, g: 0, b: 0, a: 1}
-  destroyedColor: {r: 0, g: 0, b: 0, a: 1}
-  despawnDelay: 5
-  health:
+  mobilityDisabled:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 100
+    m_InternalValue: 0
+  firepowerDisabled:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  vehicleDestroyed:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  destroyedColor: {r: 0, g: 0, b: 0, a: 1}
+  damagedColor: {r: 1, g: 0, b: 0, a: 1}
+  despawnDelay: 5
+  mobilityVisuals: {fileID: 4271792247661781177}
+  firepowerVisuals: {fileID: 8143551223383421579}
 --- !u!114 &-1758490499020752142
 MonoBehaviour:
   m_ObjectHideFlags: 0
